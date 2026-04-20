@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Punto de Equilibrio - Hormigon H21</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',system-ui,sans-serif;background:#F1F5F9;color:#1E293B;line-height:1.5}
+.hdr{background:linear-gradient(135deg,#0F172A,#1E293B);color:#fff;padding:20px 28px}
+.hdr h1{font-size:20px;font-weight:800}.hdr h1 span{color:#FBBF24}
+.hdr p{font-size:12px;opacity:.7;margin-top:2px}
+.C{max-width:1300px;margin:0 auto;padding:16px}
+
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:16px}
+.kpi{background:#fff;border-radius:8px;padding:12px;box-shadow:0 1px 2px rgba(0,0,0,.06);text-align:center;border-top:3px solid #94A3B8}
+.kpi.r{border-color:#EF4444}.kpi.b{border-color:#3B82F6}.kpi.g{border-color:#10B981}.kpi.o{border-color:#F59E0B}.kpi.p{border-color:#8B5CF6}
+.kl{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:#64748B}
+.kv{font-size:18px;font-weight:800;margin:2px 0;color:#0F172A}
+.ks{font-size:10px;color:#94A3B8}
+
+.ctrl{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.cc{background:#0F172A;color:#fff;border-radius:8px;padding:10px 16px;flex:1;min-width:160px}
+.cc label{display:block;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;opacity:.6;margin-bottom:4px}
+.cc input[type=number]{width:100%;padding:6px;border:1px solid rgba(255,255,255,.15);border-radius:6px;background:rgba(255,255,255,.08);color:#fff;font-size:16px;font-weight:800;text-align:center;font-family:inherit}
+.cc input[type=number]:focus{outline:none;border-color:#FBBF24;box-shadow:0 0 0 2px rgba(251,191,36,.2)}
+.cc input[type=range]{width:100%;margin-top:4px;accent-color:#FBBF24}
+.cc .sl{display:flex;justify-content:space-between;font-size:9px;opacity:.5;margin-top:1px}
+
+.bx{background:#fff;border-radius:10px;padding:20px;box-shadow:0 1px 4px rgba(0,0,0,.06);margin-bottom:16px}
+.bx h2{font-size:15px;font-weight:800;color:#0F172A;margin-bottom:2px}
+.bx>p{font-size:11px;color:#64748B;margin-bottom:10px}
+
+.cg{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-bottom:16px}
+.cd{background:#fff;border-radius:8px;padding:14px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.ch{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid #F1F5F9}
+.ct{font-size:12px;font-weight:700;color:#334155;display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.cv{font-size:13px;font-weight:800}
+.bg{font-size:7px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;padding:1px 5px;border-radius:3px}
+.bv{background:#D1FAE5;color:#065F46}.bf{background:#FEF3C7;color:#92400E}.bd{background:#DBEAFE;color:#1E40AF}.bi{background:#EDE9FE;color:#5B21B6}
+
+.cr{display:grid;grid-template-columns:1fr 90px 90px 90px 30px;gap:4px;align-items:center;padding:4px 0;border-bottom:1px solid #F8FAFC;font-size:11px}
+.cr:last-child{border:none}
+.cr.hdr2{font-weight:700;color:#64748B;font-size:9px;text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid #E2E8F0}
+.cr label{color:#475569}
+.cr input{width:100%;padding:3px 6px;border:1px solid #E2E8F0;border-radius:4px;font-size:11px;font-weight:600;text-align:right;font-family:inherit}
+.cr input:focus{outline:none;border-color:#3B82F6}
+.cr .calc{background:#F0FDF4;color:#059669;font-weight:700;text-align:right;padding:3px 6px;border-radius:4px;font-size:11px}
+.cr .dl{width:24px;height:24px;border:none;background:none;color:#CBD5E1;cursor:pointer;border-radius:4px;font-size:13px}
+.cr .dl:hover{background:#FEE2E2;color:#EF4444}
+.ab{display:inline-flex;align-items:center;gap:3px;margin-top:4px;padding:3px 8px;border:1px dashed #CBD5E1;background:none;border-radius:5px;font-size:10px;font-weight:600;color:#94A3B8;cursor:pointer;font-family:inherit}
+.ab:hover{border-color:#3B82F6;color:#3B82F6}
+
+.tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:10px;border-radius:6px;overflow:hidden;border:1px solid #E2E8F0}
+.tbl th{background:#0F172A;color:#fff;padding:6px 10px;text-align:right;font-size:8px;text-transform:uppercase;letter-spacing:.6px}
+.tbl th:first-child{text-align:left}
+.tbl td{padding:5px 10px;border-bottom:1px solid #F1F5F9;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.tbl td:first-child{text-align:left;font-weight:700}
+.tbl tr:hover{background:#F8FAFC}
+.tbl .bep{background:#FFFBEB !important}
+.tbl .bep td{border-top:2px solid #F59E0B;border-bottom:2px solid #F59E0B;font-weight:800}
+.pos{color:#059669}.neg{color:#DC2626}
+
+.nt{background:#FFF7ED;border-left:3px solid #F59E0B;padding:10px 14px;border-radius:0 6px 6px 0;font-size:11px;margin:10px 0}
+.nt b{color:#0F172A}
+.nt.ok{background:#F0FDF4;border-color:#10B981}
+.nt.bad{background:#FEF2F2;border-color:#EF4444}
+
+.fin-row{display:grid;grid-template-columns:1fr 100px 100px;gap:4px;align-items:center;padding:4px 0;border-bottom:1px solid #F8FAFC;font-size:11px}
+.fin-row label{color:#475569}
+
+@media(max-width:800px){.kpis{grid-template-columns:1fr 1fr}.ctrl{flex-direction:column}.cr{grid-template-columns:1fr 70px 70px 70px 24px}}
+</style>
+</head>
+<body>
+<div class="hdr"><h1>Punto de Equilibrio <span>Hormigon H21</span></h1><p>Determinacion del precio de venta, costo unitario y punto de equilibrio. Dosificacion CIRSOC Argentina.</p></div>
+<div class="C">
+
+<!-- KPIs -->
+<div class="kpis">
+  <div class="kpi r"><div class="kl">Pto Equilibrio</div><div class="kv" id="k0">--</div><div class="ks">m3/mes</div></div>
+  <div class="kpi g"><div class="kl">Precio Venta/m3</div><div class="kv" id="k1">--</div><div class="ks" id="k1s">sugerido</div></div>
+  <div class="kpi b"><div class="kl">Costo Total/m3</div><div class="kv" id="k2">--</div><div class="ks" id="k2s">al volumen est.</div></div>
+  <div class="kpi o"><div class="kl">Contribucion Marg.</div><div class="kv" id="k3">--</div><div class="ks" id="k3s">por m3</div></div>
+  <div class="kpi p"><div class="kl">Resultado Mensual</div><div class="kv" id="k4">--</div><div class="ks" id="k4s">al vol. estimado</div></div>
+</div>
+
+<!-- CONTROLS -->
+<div class="ctrl">
+  <div class="cc"><label>Precio Venta / m3</label><input type="number" id="iPrecio" value="135000" step="5000" oninput="recalc()"></div>
+  <div class="cc"><label>m3 Estimados / Mes</label><input type="number" id="iM3" value="200" step="10" oninput="recalc()"></div>
+  <div class="cc"><label>% Utilidad deseada</label><input type="number" id="iUtil" value="15" step="1" min="0" max="50" oninput="recalc()"></div>
+  <div class="cc" style="flex:2;min-width:220px">
+    <label>Volumen: <b id="svol">200</b> m3/mes</label>
+    <input type="range" id="iSlider" min="0" max="500" step="5" value="200" oninput="document.getElementById('iM3').value=this.value;recalc()">
+    <div class="sl"><span>0</span><span id="spe">PE: --</span><span>500</span></div>
+  </div>
+</div>
+
+<!-- CHART BEP -->
+<div class="bx">
+  <h2>Grafico de Punto de Equilibrio</h2>
+  <p>Zona roja = perdida, zona verde = ganancia. La interseccion de Ingresos y Costo Total marca cuantos m3 necesitas vender.</p>
+  <div style="position:relative;height:320px"><canvas id="cBEP"></canvas></div>
+</div>
+
+<!-- MARGEN POR VOLUMEN - GRAFICO PRINCIPAL CON BARRA DE PRODUCCION -->
+<div class="bx">
+  <h2>Margen y Resultado segun Volumen de Produccion</h2>
+  <p>La barra vertical marca tu produccion estimada. Verde = ganancia por m3. Rojo = perdida. A mayor volumen el costo fijo/m3 baja y el margen sube.</p>
+  <div style="position:relative;height:300px"><canvas id="cMARG"></canvas></div>
+</div>
+
+<!-- PRECIO SUGERIDO POR RANGO -->
+<div class="bx">
+  <h2>Precio de Venta Sugerido por Rango de Produccion</h2>
+  <p>A mayor volumen se puede bajar el precio porque los fijos se diluyen. Estos son los precios minimos para cubrir costos + la utilidad deseada.</p>
+  <div style="overflow-x:auto;">
+    <table class="tbl" id="tblPrecio">
+      <thead><tr>
+        <th>Rango m3/mes</th><th>CV/m3</th><th>CF/m3</th><th>Costo Total/m3</th><th>Precio Min (con util.)</th><th>Margen $/m3</th><th>Resultado Mes</th><th>Eficiencia</th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <div class="nt ok" style="margin-top:10px"><b>CONCEPTO:</b> A partir de cierto volumen se puede ofrecer un precio mas competitivo porque la eficiencia sube. No es perder plata: es ganar mas vendiendo mas.</div>
+</div>
+
+<!-- CALCULADORA DE PRECIO + WATERFALL ACUMULATIVO -->
+<div class="bx" style="border-left:4px solid #10B981;background:linear-gradient(to right,#F0FDF4 0%,#fff 12%);">
+  <h2 style="display:flex;align-items:center;gap:8px">🎯 Calculadora de Precio de Venta - Waterfall Acumulativo</h2>
+  <p>Fija la <b>cantidad de m3</b> (arriba) y la <b>% utilidad</b> deseada: el sistema calcula el precio y muestra como se construye sumando cada componente desde cero.</p>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr 2fr;gap:12px;margin:14px 0;">
+    <div style="background:#F8FAFC;padding:14px;border-radius:10px;text-align:center;border:2px solid #E2E8F0">
+      <div style="font-size:9px;font-weight:700;color:#64748B;text-transform:uppercase;letter-spacing:.8px">Produccion Fijada</div>
+      <div style="font-size:26px;font-weight:800;color:#0F172A;margin:4px 0" id="wfcM3">--</div>
+      <div style="font-size:10px;color:#94A3B8">m3/mes</div>
+    </div>
+    <div style="background:#FFF7ED;padding:14px;border-radius:10px;text-align:center;border:2px solid #FED7AA">
+      <div style="font-size:9px;font-weight:700;color:#9A3412;text-transform:uppercase;letter-spacing:.8px">Utilidad Deseada</div>
+      <div style="font-size:26px;font-weight:800;color:#D97706;margin:4px 0" id="wfcUtil">--</div>
+      <div style="font-size:10px;color:#9A3412">% sobre precio</div>
+    </div>
+    <div style="background:linear-gradient(135deg,#10B981 0%,#059669 100%);padding:14px;border-radius:10px;text-align:center;color:#fff;box-shadow:0 4px 12px rgba(16,185,129,.3)">
+      <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;opacity:.95">PRECIO DE VENTA CALCULADO</div>
+      <div style="font-size:32px;font-weight:900;margin:4px 0;letter-spacing:-.5px" id="wfcPrecio">--</div>
+      <div style="font-size:10px;opacity:.9" id="wfcPrecioSub">por m3</div>
+    </div>
+  </div>
+
+  <div style="position:relative;height:340px"><canvas id="cWFC"></canvas></div>
+
+  <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:14px;font-size:10px;">
+    <div style="background:#D1FAE5;padding:8px 10px;border-radius:6px;border-left:3px solid #10B981">
+      <div style="font-weight:800;color:#065F46;font-size:9px;text-transform:uppercase;letter-spacing:.5px">CV DIRECTO</div>
+      <div style="font-size:14px;font-weight:800;color:#065F46" id="wfcCvd">--</div>
+      <div style="font-size:9px;color:#047857" id="wfcCvdPct">--</div>
+    </div>
+    <div style="background:#FEF3C7;padding:8px 10px;border-radius:6px;border-left:3px solid #F59E0B">
+      <div style="font-weight:800;color:#92400E;font-size:9px;text-transform:uppercase;letter-spacing:.5px">CV INDIRECTO</div>
+      <div style="font-size:14px;font-weight:800;color:#92400E" id="wfcCvi">--</div>
+      <div style="font-size:9px;color:#B45309" id="wfcCviPct">--</div>
+    </div>
+    <div style="background:#DBEAFE;padding:8px 10px;border-radius:6px;border-left:3px solid #3B82F6">
+      <div style="font-weight:800;color:#1E40AF;font-size:9px;text-transform:uppercase;letter-spacing:.5px">CF DIRECTO /m3</div>
+      <div style="font-size:14px;font-weight:800;color:#1E40AF" id="wfcCfd">--</div>
+      <div style="font-size:9px;color:#2563EB" id="wfcCfdPct">--</div>
+    </div>
+    <div style="background:#EDE9FE;padding:8px 10px;border-radius:6px;border-left:3px solid #8B5CF6">
+      <div style="font-weight:800;color:#5B21B6;font-size:9px;text-transform:uppercase;letter-spacing:.5px">CF INDIRECTO /m3</div>
+      <div style="font-size:14px;font-weight:800;color:#5B21B6" id="wfcCfi">--</div>
+      <div style="font-size:9px;color:#7C3AED" id="wfcCfiPct">--</div>
+    </div>
+    <div style="background:#FED7AA;padding:8px 10px;border-radius:6px;border-left:3px solid #D97706">
+      <div style="font-weight:800;color:#9A3412;font-size:9px;text-transform:uppercase;letter-spacing:.5px">UTILIDAD</div>
+      <div style="font-size:14px;font-weight:800;color:#9A3412" id="wfcUtilVal">--</div>
+      <div style="font-size:9px;color:#C2410C" id="wfcUtilPct">--</div>
+    </div>
+    <div style="background:#0F172A;padding:8px 10px;border-radius:6px;color:#fff">
+      <div style="font-weight:800;font-size:9px;text-transform:uppercase;letter-spacing:.5px;opacity:.8">= PRECIO TOTAL</div>
+      <div style="font-size:14px;font-weight:900" id="wfcTotal">--</div>
+      <div style="font-size:9px;opacity:.7">100%</div>
+    </div>
+  </div>
+
+  <div class="nt ok" style="margin-top:12px;font-size:11px">
+    <b>COMO SE LEE:</b> Cada barra empieza donde termino la anterior (acumulativo). Las lineas punteadas conectan los niveles. La barra negra al final es el PRECIO TOTAL completo. Cambia los m3 o la utilidad arriba para ver como se recalcula todo automaticamente.
+  </div>
+</div>
+
+<!-- WATERFALL CON DRILL-DOWN -->
+<div class="bx" id="wfSection">
+  <h2 id="wfTitle">Composicion del Precio de Venta por m3</h2>
+  <p id="wfSub">Haz click en cualquier barra para ver el detalle de esa categoria. CV Directo + CV Indirecto + CF Directo + CF Indirecto + Utilidad = Precio.</p>
+  <div id="wfBack" style="display:none;margin-bottom:8px;">
+    <button onclick="wfDrillUp()" style="padding:5px 14px;border:1px solid #3B82F6;background:#EFF6FF;color:#3B82F6;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit">← Volver a vista general</button>
+    <span id="wfCatName" style="margin-left:8px;font-weight:700;font-size:13px;color:#0F172A"></span>
+  </div>
+  <div style="position:relative;height:300px"><canvas id="cWF"></canvas></div>
+</div>
+
+<!-- INSUMOS VARIABLES DIRECTOS -->
+<div class="bx">
+  <h2>Insumos Variables Directos - Costo por m3</h2>
+  <p>Cada insumo se carga con su unidad de compra (equipo, camion, tacho) y se calcula automaticamente el costo por m3.</p>
+  <div class="cr hdr2"><label>Insumo</label><div style="text-align:right">Compra ($)</div><div style="text-align:right">Rinde (m3)</div><div style="text-align:right">$/m3</div><div></div></div>
+  <div id="lINS"></div>
+  <button class="ab" onclick="addI('INS')">+ Agregar insumo</button>
+  <div style="margin-top:8px;font-weight:800;font-size:13px;color:#059669">Costo Variable Directo / m3: $<span id="tINS">0</span></div>
+</div>
+
+<!-- COSTEO ENERGETICO - EDELAR La Rioja -->
+<div class="bx" style="border-left:3px solid #F59E0B;">
+  <h2>Costo Energetico del Hormigon por m3 - EDELAR La Rioja</h2>
+  <p>Formula: CTE = (&mu;<sub>E</sub> &times; P<sub>kWh</sub>) + (CF + CP) / Q. Separa componente variable (por m3) y fijo mensual.</p>
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:12px 0;">
+    <div>
+      <label style="display:block;font-size:10px;font-weight:700;color:#64748B;text-transform:uppercase;letter-spacing:.6px;margin-bottom:3px">Consumo especifico &mu;<sub>E</sub> (kWh/m3)</label>
+      <input type="number" id="eConsumo" value="3" step="0.5" min="0" style="width:100%;padding:6px 10px;border:1px solid #E2E8F0;border-radius:6px;font-size:14px;font-weight:700;font-family:inherit;text-align:center" oninput="recalc()">
+      <div style="font-size:9px;color:#94A3B8;margin-top:2px">Energia para mezclar, bombear agua, dosificar. Tipico: 2.5-4 kWh/m3</div>
+    </div>
+    <div>
+      <label style="display:block;font-size:10px;font-weight:700;color:#64748B;text-transform:uppercase;letter-spacing:.6px;margin-bottom:3px">Precio variable P<sub>kWh</sub> ($/kWh)</label>
+      <input type="number" id="ePrecioKwh" value="62" step="1" min="0" style="width:100%;padding:6px 10px;border:1px solid #E2E8F0;border-radius:6px;font-size:14px;font-weight:700;font-family:inherit;text-align:center" oninput="recalc()">
+      <div style="font-size:9px;color:#94A3B8;margin-top:2px">Precio variable kWh facturado por EDELAR (consultar boleta)</div>
+    </div>
+    <div>
+      <label style="display:block;font-size:10px;font-weight:700;color:#64748B;text-transform:uppercase;letter-spacing:.6px;margin-bottom:3px">Cargo fijo mensual CF ($)</label>
+      <input type="number" id="eCargoFijo" value="15000" step="1000" min="0" style="width:100%;padding:6px 10px;border:1px solid #E2E8F0;border-radius:6px;font-size:14px;font-weight:700;font-family:inherit;text-align:center" oninput="recalc()">
+      <div style="font-size:9px;color:#94A3B8;margin-top:2px">Cargo fijo sin consumo que figura en la boleta EDELAR</div>
+    </div>
+    <div>
+      <label style="display:block;font-size:10px;font-weight:700;color:#64748B;text-transform:uppercase;letter-spacing:.6px;margin-bottom:3px">Cargo potencia contratada CP ($)</label>
+      <input type="number" id="eCargoPot" value="25000" step="1000" min="0" style="width:100%;padding:6px 10px;border:1px solid #E2E8F0;border-radius:6px;font-size:14px;font-weight:700;font-family:inherit;text-align:center" oninput="recalc()">
+      <div style="font-size:9px;color:#94A3B8;margin-top:2px">Cargo por potencia contratada en kW (boleta EDELAR)</div>
+    </div>
+  </div>
+
+  <!-- Resultado del calculo energetico -->
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:14px;">
+    <div style="background:#FFF7ED;border:1px solid #FDE68A;border-radius:8px;padding:12px;text-align:center;">
+      <div style="font-size:9px;font-weight:700;color:#92400E;text-transform:uppercase;letter-spacing:.8px">Componente Variable</div>
+      <div style="font-size:20px;font-weight:800;color:#D97706;margin:4px 0" id="eVarM3">--</div>
+      <div style="font-size:10px;color:#92400E">$/m3 (se suma a CV directo)</div>
+    </div>
+    <div style="background:#EFF6FF;border:1px solid #BFDBFE;border-radius:8px;padding:12px;text-align:center;">
+      <div style="font-size:9px;font-weight:700;color:#1E40AF;text-transform:uppercase;letter-spacing:.8px">Componente Fijo Mensual</div>
+      <div style="font-size:20px;font-weight:800;color:#3B82F6;margin:4px 0" id="eFijoMes">--</div>
+      <div style="font-size:10px;color:#1E40AF">$/mes (CF + CP, se suma a CF directos)</div>
+    </div>
+    <div style="background:#F0FDF4;border:1px solid #A7F3D0;border-radius:8px;padding:12px;text-align:center;">
+      <div style="font-size:9px;font-weight:700;color:#065F46;text-transform:uppercase;letter-spacing:.8px">CTE Total /m3 (a Q estimado)</div>
+      <div style="font-size:20px;font-weight:800;color:#059669;margin:4px 0" id="eCteTotal">--</div>
+      <div style="font-size:10px;color:#065F46">Variable + Fijo/Q</div>
+    </div>
+  </div>
+
+  <div class="nt" style="margin-top:10px;font-size:10px;">
+    <b>EDELAR La Rioja:</b> Completar con los valores de tu boleta. El cargo fijo y potencia se pagan siempre (fijo mensual).
+    El consumo variable (kWh &times; precio) depende de cuanto produces (variable directo). La formula separa ambos componentes automaticamente.
+  </div>
+</div>
+
+<!-- COSTOS FIJOS DIRECTOS -->
+<div class="cg">
+  <div class="cd">
+    <div class="ch"><div class="ct"><span class="bg bf">FIJO</span><span class="bg bd">DIR</span> Fijos Directos /mes</div><div class="cv" style="color:#3B82F6" id="tCFD">--</div></div>
+    <div id="lCFD"></div>
+    <button class="ab" onclick="addI('CFD')">+ Agregar</button>
+  </div>
+  <div class="cd">
+    <div class="ch"><div class="ct"><span class="bg bf">FIJO</span><span class="bg bi">IND</span> Fijos Indirectos /mes</div><div class="cv" style="color:#7C3AED" id="tCFI">--</div></div>
+    <div class="nt" style="margin:0 0 8px 0;padding:8px 10px;font-size:10px"><b>Proporcion:</b> Gastos de admin de la empresa. Asignar solo el % que corresponde al hormigon.</div>
+    <div id="lCFI"></div>
+    <button class="ab" onclick="addI('CFI')">+ Agregar</button>
+  </div>
+  <div class="cd">
+    <div class="ch"><div class="ct"><span class="bg bv">VAR</span><span class="bg bi">IND</span> Variables Indirectos % s/vta</div><div class="cv" style="color:#D97706" id="tCVI">--</div></div>
+    <div id="lCVI"></div>
+    <button class="ab" onclick="addI('CVI')">+ Agregar</button>
+  </div>
+</div>
+
+<!-- FLUJO FINANCIERO -->
+<div class="bx">
+  <h2>Flujo Financiero - Ciclo de Compra y Cobro</h2>
+  <p>Vendes al contado y pagas a plazo. Esto genera un ciclo de caja positivo: cobras antes de pagar.</p>
+  <div style="position:relative;height:200px"><canvas id="cFIN"></canvas></div>
+  <div class="nt ok"><b>VENTAJA:</b> Si vendes al contado y pagas insumos a 30 dias, con cada venta generas flujo para financiar la siguiente compra. Un equipo de cemento de 30tn produce aproximadamente <b id="m3xeq">--</b> m3.</div>
+</div>
+
+<!-- CHART DILUCION -->
+<div class="bx">
+  <h2>Dilucion del Costo Fijo por m3</h2>
+  <p>A mas volumen, el costo fijo unitario baja. Los fijos se pagan siempre, vendas o no.</p>
+  <div style="position:relative;height:220px"><canvas id="cDIL"></canvas></div>
+</div>
+
+<!-- CHART RESULTADO -->
+<div class="bx">
+  <h2>Resultado Mensual segun Volumen</h2>
+  <p>Barras rojas = perdida, verdes = ganancia. Despues del PE cada m3 es contribucion marginal pura.</p>
+  <div style="position:relative;height:200px"><canvas id="cRES"></canvas></div>
+</div>
+
+<div class="nt bad"><b>NO CONFUNDIR:</b> Cuotas de deuda, amortizacion acelerada y pasivos historicos son problemas FINANCIEROS, no costos del hormigon. Incluirlos destruye competitividad.</div>
+
+<!-- TABLA -->
+<div class="bx">
+  <h2>Tabla de Sensibilidad</h2>
+  <table class="tbl" id="tbl"><thead><tr><th>m3</th><th>Ingresos</th><th>CV Total</th><th>CF Total</th><th>Costo Total</th><th>Resultado</th><th>Margen %</th><th>CF/m3</th></tr></thead><tbody></tbody></table>
+</div>
+<div class="nt ok"><b>CONCEPTO CLAVE:</b> Los costos fijos son PLANOS. Pasado el punto de equilibrio cada m3 solo paga variable - todo lo demas es ganancia pura.</div>
+</div>
+
+<script>
+const F=new Intl.NumberFormat('es-AR',{maximumFractionDigits:0});
+const f=n=>F.format(Math.round(n));
+const fK=n=>Math.abs(n)>=1e6?(n/1e6).toFixed(1)+'M':Math.abs(n)>=1e3?(n/1e3).toFixed(0)+'K':f(n);
+
+// ===== DATA =====
+// Insumos: each has name, purchase cost, yield in m3 (how many m3 you get from 1 purchase), payment days
+const D={
+  INS:[
+    {n:'Cemento Portland - Equipo 30tn',cost:2850000,m3yield:88,days:30},
+    {n:'Arena gruesa - Camion 12tn',cost:144000,m3yield:17,days:0},
+    {n:'Piedra partida 6-20 - Camion 14tn',cost:210000,m3yield:13,days:0},
+    {n:'Agua (182 lt/m3) - solo costo agua cruda',cost:50,m3yield:1,days:0},
+    {n:'Sika Plastiment BV-40 - Tacho 20lt',cost:85000,m3yield:17,days:30},
+    {n:'Combustible despacho mixer',cost:3500,m3yield:1,days:0},
+  ],
+  CFD:[
+    {n:'Sueldos operarios planta (bruto+CS)',v:4500000},
+    {n:'Alquiler playa acopio',v:800000},
+    {n:'Seguros planta y mixer',v:350000},
+    {n:'Mantenimiento planta',v:400000},
+  ],
+  CFI:[
+    {n:'Proporcion administracion',v:1200000},
+    {n:'Proporcion contaduria',v:200000},
+    {n:'Proporcion gerencia',v:300000},
+    {n:'Sistemas/software proporcional',v:100000},
+  ],
+  CVI:[
+    {n:'Impuesto al cheque (0.6+0.6%)',v:1.2},
+    {n:'IIBB sobre venta hormigon',v:3.5},
+    {n:'Comisiones bancarias',v:0.3},
+  ]
+};
+
+// ===== RENDER =====
+function renderINS(){
+  const c=document.getElementById('lINS');c.innerHTML='';
+  D.INS.forEach((it,i)=>{
+    const cpm3=it.m3yield>0?(it.cost/it.m3yield):0;
+    const d=document.createElement('div');d.className='cr';
+    d.innerHTML=`<label>${it.n}</label>
+      <input type="number" value="${it.cost}" step="1000" oninput="D.INS[${i}].cost=+this.value||0;recalc()">
+      <input type="number" value="${it.m3yield}" step="1" min="1" oninput="D.INS[${i}].m3yield=+this.value||1;recalc()">
+      <div class="calc">$${f(cpm3)}</div>
+      <button class="dl" onclick="D.INS.splice(${i},1);renderINS();recalc()">&times;</button>`;
+    c.appendChild(d);
+  });
+}
+
+function renderSimple(key,el){
+  const c=document.getElementById('l'+key);c.innerHTML='';
+  const pct=key==='CVI';
+  D[key].forEach((it,i)=>{
+    const d=document.createElement('div');d.className='fin-row';
+    d.innerHTML=`<label>${it.n}</label><input type="number" value="${it.v}" step="${pct?'0.1':'50000'}" style="padding:3px 6px;border:1px solid #E2E8F0;border-radius:4px;font-size:11px;font-weight:600;text-align:right;font-family:inherit" oninput="D.${key}[${i}].v=+this.value||0;recalc()"><button class="dl" onclick="D.${key}.splice(${i},1);renderSimple('${key}');recalc()" style="width:24px;height:24px;border:none;background:none;color:#CBD5E1;cursor:pointer;font-size:13px">&times;</button>`;
+    c.appendChild(d);
+  });
+}
+
+function addI(key){
+  if(key==='INS'){D.INS.push({n:'Nuevo insumo',cost:0,m3yield:1,days:0});renderINS();}
+  else if(key==='CVI'){D[key].push({n:'Nuevo % indirecto',v:0});renderSimple(key);}
+  else{D[key].push({n:'Nuevo costo fijo',v:0});renderSimple(key);}
+  recalc();
+}
+
+// ===== WATERFALL DRILL-DOWN =====
+let wfDrillLevel=0; // 0=main, 1=detail
+
+function wfDrawMain(){
+  wfDrillLevel=0;
+  document.getElementById('wfBack').style.display='none';
+  document.getElementById('wfTitle').textContent='Composicion del Precio de Venta por m3';
+  document.getElementById('wfSub').textContent='Click en cualquier barra para ver el detalle interno de esa categoria.';
+  const d=window._wfData; if(!d) return;
+
+  const labels=['CV DIRECTO','CV INDIRECTO','CF DIRECTO /m3','CF INDIRECTO /m3','UTILIDAD','= PRECIO VENTA'];
+  const vals=[d.cvdTotal, d.cviTotal, d.cfdTotalM3, d.cfiTotalM3, d.utilU, d.precio];
+  const colors=['#10B981','#F59E0B','#3B82F6','#8B5CF6', d.utilU>=0?'#059669':'#DC2626','#0F172A'];
+
+  if(chWF) chWF.destroy();
+  chWF=new Chart(document.getElementById('cWF'),{
+    type:'bar',
+    data:{labels, datasets:[{data:vals, backgroundColor:colors, borderRadius:5, borderWidth:0}]},
+    options:{
+      responsive:true, maintainAspectRatio:false, indexAxis:'y',
+      onClick(evt,elements){
+        if(elements.length>0){
+          const idx=elements[0].index;
+          if(idx<4) wfDrillInto(idx); // 0-3 = cost categories
+        }
+      },
+      plugins:{
+        legend:{display:false},
+        tooltip:{
+          backgroundColor:'rgba(15,23,42,.95)', titleFont:{size:12,weight:'800'}, bodyFont:{size:12}, padding:14, cornerRadius:8,
+          callbacks:{
+            label:c=>{
+              const pct=d.precio>0?((c.raw/d.precio)*100).toFixed(1):'0';
+              return ' $'+f(c.raw)+' ('+pct+'% del precio)';
+            },
+            afterLabel:c=>{
+              if(c.dataIndex<4) return '  👆 Click para ver detalle';
+              return '';
+            }
+          }
+        },
+      },
+      scales:{
+        x:{beginAtZero:true, ticks:{callback:v=>'$'+fK(v)}, grid:{color:'rgba(0,0,0,.04)'}},
+        y:{grid:{display:false}, ticks:{font:{size:11,weight:'700'}}}
+      }
+    },
+    plugins:[{
+      id:'wfLabels',
+      afterDatasetsDraw(ch){
+        const{ctx,chartArea:a}=ch;if(!a)return;
+        const meta=ch.getDatasetMeta(0);
+        ctx.save();
+        ctx.font='700 11px Inter,sans-serif';
+        ctx.textBaseline='middle';
+        meta.data.forEach((bar,i)=>{
+          const v=vals[i];
+          const pct=d.precio>0?((v/d.precio)*100).toFixed(1):'0';
+          const txt='$'+f(v)+' ('+pct+'%)';
+          const bw=bar.width||0;
+          const tw=ctx.measureText(txt).width;
+          // Inside or outside bar
+          if(bw>tw+20){
+            ctx.fillStyle='#fff';
+            ctx.textAlign='left';
+            ctx.fillText(txt, bar.x-bw+8, bar.y);
+          } else {
+            ctx.fillStyle='#334155';
+            ctx.textAlign='left';
+            ctx.fillText(txt, bar.x+6, bar.y);
+          }
+          // Click hint for categories
+          if(i<4){
+            ctx.fillStyle='rgba(0,0,0,.15)';
+            ctx.font='600 9px Inter,sans-serif';
+            ctx.fillText('▶ detalle', bar.x+6+(bw>tw+20?0:tw+8), bar.y);
+            ctx.font='700 11px Inter,sans-serif';
+          }
+        });
+        ctx.restore();
+      }
+    }]
+  });
+}
+
+function wfDrillInto(catIdx){
+  wfDrillLevel=1;
+  const d=window._wfData; if(!d) return;
+  document.getElementById('wfBack').style.display='block';
+
+  let labels=[], vals=[], colors=[], catName='', catColor='';
+
+  if(catIdx===0){ // CV DIRECTO
+    catName='CV DIRECTO - Insumos + Energia Variable';
+    catColor='#10B981';
+    D.INS.forEach(it=>{
+      const cpm3=it.m3yield>0?it.cost/it.m3yield:0;
+      labels.push(it.n.length>25?it.n.substring(0,25)+'...':it.n);
+      vals.push(cpm3);
+      colors.push('#10B981');
+    });
+    labels.push('Energia variable');
+    vals.push(d.eVarM3);
+    colors.push('#F59E0B');
+    labels.push('= TOTAL CV DIRECTO');
+    vals.push(d.cvdTotal);
+    colors.push('#065F46');
+  }
+  else if(catIdx===1){ // CV INDIRECTO
+    catName='CV INDIRECTO - Impuestos y % sobre venta';
+    catColor='#F59E0B';
+    D.CVI.forEach(it=>{
+      const monto=d.precio*it.v/100;
+      labels.push(it.n+(it.v?(' ('+it.v+'%)'):''));
+      vals.push(monto);
+      colors.push('#F59E0B');
+    });
+    labels.push('= TOTAL CV INDIRECTO');
+    vals.push(d.cviTotal);
+    colors.push('#92400E');
+  }
+  else if(catIdx===2){ // CF DIRECTO
+    catName='CF DIRECTO /m3 - Fijos atribuibles al hormigon';
+    catColor='#3B82F6';
+    D.CFD.forEach(it=>{
+      const m3v=d.m3>0?it.v/d.m3:0;
+      labels.push(it.n.length>25?it.n.substring(0,25)+'...':it.n);
+      vals.push(m3v);
+      colors.push('#3B82F6');
+    });
+    labels.push('Energia CF+CP');
+    vals.push(d.cfEnerM3);
+    colors.push('#0EA5E9');
+    labels.push('= TOTAL CF DIRECTO /m3');
+    vals.push(d.cfdTotalM3);
+    colors.push('#1E40AF');
+  }
+  else if(catIdx===3){ // CF INDIRECTO
+    catName='CF INDIRECTO /m3 - Proporcion admin/gerencia';
+    catColor='#8B5CF6';
+    D.CFI.forEach(it=>{
+      const m3v=d.m3>0?it.v/d.m3:0;
+      labels.push(it.n.length>25?it.n.substring(0,25)+'...':it.n);
+      vals.push(m3v);
+      colors.push('#8B5CF6');
+    });
+    labels.push('= TOTAL CF INDIRECTO /m3');
+    vals.push(d.cfiTotalM3);
+    colors.push('#5B21B6');
+  }
+
+  document.getElementById('wfCatName').textContent=catName;
+  document.getElementById('wfCatName').style.color=catColor;
+
+  if(chWF) chWF.destroy();
+  chWF=new Chart(document.getElementById('cWF'),{
+    type:'bar',
+    data:{labels, datasets:[{data:vals, backgroundColor:colors, borderRadius:4}]},
+    options:{
+      responsive:true, maintainAspectRatio:false, indexAxis:'y',
+      plugins:{
+        legend:{display:false},
+        tooltip:{
+          backgroundColor:'rgba(15,23,42,.95)', titleFont:{size:12,weight:'800'}, bodyFont:{size:12}, padding:14, cornerRadius:8,
+          callbacks:{
+            label:c=>{
+              const total=vals[vals.length-1];
+              const pct=total>0?((c.raw/total)*100).toFixed(1):'0';
+              return ' $'+f(c.raw)+' ('+pct+'% de la categoria)';
+            }
+          }
+        },
+      },
+      scales:{
+        x:{beginAtZero:true, ticks:{callback:v=>'$'+fK(v)}, grid:{color:'rgba(0,0,0,.04)'}},
+        y:{grid:{display:false}, ticks:{font:{size:10,weight:'600'}}}
+      }
+    },
+    plugins:[{
+      id:'detailLabels',
+      afterDatasetsDraw(ch){
+        const{ctx,chartArea:a}=ch;if(!a)return;
+        const meta=ch.getDatasetMeta(0);
+        ctx.save();
+        ctx.font='700 10px Inter,sans-serif';
+        ctx.textBaseline='middle';
+        meta.data.forEach((bar,i)=>{
+          const v=vals[i];
+          const total=vals[vals.length-1];
+          const pct=total>0?((v/total)*100).toFixed(1):'0';
+          const txt='$'+f(v)+' ('+pct+'%)';
+          const bw=bar.width||0;
+          const tw=ctx.measureText(txt).width;
+          if(bw>tw+16){
+            ctx.fillStyle='#fff';ctx.textAlign='left';
+            ctx.fillText(txt, bar.x-bw+6, bar.y);
+          } else {
+            ctx.fillStyle='#334155';ctx.textAlign='left';
+            ctx.fillText(txt, bar.x+4, bar.y);
+          }
+        });
+        ctx.restore();
+      }
+    }]
+  });
+}
+
+function wfDrillUp(){
+  wfDrillLevel=0;
+  wfDrawMain();
+}
+
+// ===== CALC =====
+let chBEP,chMARG,chWF,chWFC,chDIL,chRES,chFIN;
+
+function recalc(){
+  // Variable directo per m3 (insumos)
+  const cvdInsumos=D.INS.reduce((s,it)=>s+(it.m3yield>0?it.cost/it.m3yield:0),0);
+
+  // ENERGIA ELECTRICA - Formula CTE
+  const eConsumo=+document.getElementById('eConsumo').value||0; // kWh/m3
+  const ePkwh=+document.getElementById('ePrecioKwh').value||0;  // $/kWh
+  const eCF=+document.getElementById('eCargoFijo').value||0;     // $ fijo mensual
+  const eCP=+document.getElementById('eCargoPot').value||0;      // $ potencia mensual
+  const eVarM3=eConsumo*ePkwh; // componente variable $/m3
+  const eFijoMes=eCF+eCP;       // componente fijo $/mes
+
+  // Update energia display
+  document.getElementById('eVarM3').textContent='$'+f(eVarM3);
+  document.getElementById('eFijoMes').textContent='$'+f(eFijoMes);
+
+  const precio=+document.getElementById('iPrecio').value||0;
+  const m3=+document.getElementById('iM3').value||0;
+  const utilPct=+document.getElementById('iUtil').value||0;
+
+  const eCteTotal=eVarM3+(m3>0?eFijoMes/m3:0);
+  document.getElementById('eCteTotal').textContent='$'+f(eCteTotal);
+
+  // CVD total = insumos + componente variable energia
+  const cvd=cvdInsumos+eVarM3;
+
+  // CF total = fijos directos + energia fija + fijos indirectos
+  const cfdBase=D.CFD.reduce((s,it)=>s+it.v,0);
+  const cfd=cfdBase+eFijoMes; // sumamos el componente fijo de energia a CF directos
+  const cfi=D.CFI.reduce((s,it)=>s+it.v,0);
+  const pctVI=D.CVI.reduce((s,it)=>s+it.v,0);
+
+  const cfTot=cfd+cfi;
+  const cviU=precio*pctVI/100;
+  const cvU=cvd+cviU;
+  const cm=precio-cvU;
+  const cmPct=precio>0?cm/precio*100:0;
+  const pe=cm>0?cfTot/cm:Infinity;
+  const peR=pe===Infinity?'N/A':Math.ceil(pe);
+  const cfUm3=m3>0?cfTot/m3:0;
+  const costoTotU=cvU+cfUm3;
+  const resultado=(cm*m3)-cfTot;
+
+  // Suggested price
+  const precioSug=m3>0?(cvd+cfTot/m3)/(1-pctVI/100-utilPct/100):0;
+
+  // m3 from 1 cement equipment (30tn)
+  const cemItem=D.INS.find(it=>it.n.toLowerCase().includes('cemento'));
+  const m3xeq=cemItem?cemItem.m3yield:88;
+
+  // KPIs
+  document.getElementById('k0').textContent=peR+(pe!==Infinity?' m3':'');
+  document.getElementById('k1').textContent='$'+f(precio);
+  document.getElementById('k1s').textContent='Sugerido: $'+f(precioSug);
+  document.getElementById('k2').textContent='$'+f(costoTotU);
+  document.getElementById('k2s').textContent='a '+m3+' m3/mes';
+  document.getElementById('k3').textContent='$'+f(cm);
+  document.getElementById('k3s').textContent=cmPct.toFixed(1)+'% del precio';
+  const ek4=document.getElementById('k4');
+  ek4.textContent='$'+fK(resultado);ek4.style.color=resultado>=0?'#059669':'#DC2626';
+  document.getElementById('k4s').textContent=resultado>=0?'GANANCIA':'PERDIDA';
+
+  document.getElementById('svol').textContent=m3;
+  document.getElementById('iSlider').value=m3;
+  document.getElementById('spe').textContent='PE: '+peR;
+
+  document.getElementById('tINS').textContent=f(cvd);
+  document.getElementById('tCFD').textContent='$'+fK(cfdBase)+'/mes';
+  document.getElementById('tCFI').textContent='$'+fK(cfi)+'/mes';
+  document.getElementById('tCVI').textContent=pctVI.toFixed(1)+'%';
+  document.getElementById('m3xeq').textContent=m3xeq;
+
+  // Re-render INS to update $/m3 calcs
+  renderINS();
+
+  // ===== CHART BEP =====
+  const peN=pe!==Infinity&&pe>0?pe:null;
+  const maxX=Math.max(peN?Math.ceil(peN*2.2/10)*10:200,Math.ceil(m3*1.3/10)*10,100);
+  const step=Math.max(Math.round(maxX/50),2);
+  const xs=[],yI=[],yC=[],yV=[],yF=[];
+  for(let x=0;x<=maxX;x+=step){xs.push(x);yI.push(precio*x);yC.push(cvU*x+cfTot);yV.push(cvU*x);yF.push(cfTot);}
+
+  if(chBEP)chBEP.destroy();
+  chBEP=new Chart(document.getElementById('cBEP'),{
+    type:'line',data:{labels:xs,datasets:[
+      {label:'Ingresos',data:yI,borderColor:'#10B981',borderWidth:3,pointRadius:0,fill:false,tension:0},
+      {label:'Costo Total',data:yC,borderColor:'#EF4444',borderWidth:3,pointRadius:0,fill:false,tension:0},
+      {label:'Costos Variables',data:yV,borderColor:'#F59E0B',borderWidth:1.5,borderDash:[6,4],pointRadius:0,fill:false,tension:0},
+      {label:'Costos Fijos',data:yF,borderColor:'#8B5CF6',borderWidth:2,borderDash:[10,5],pointRadius:0,fill:false,tension:0},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+      plugins:{legend:{position:'top',labels:{usePointStyle:true,pointStyle:'line',font:{size:10,weight:'600'},padding:10}},
+        tooltip:{backgroundColor:'rgba(15,23,42,.95)',titleFont:{size:12,weight:'800'},bodyFont:{size:11},padding:12,cornerRadius:8,
+          callbacks:{title:it=>it[0].label+' m3/mes',label:c=>{const n=['Ingreso','Costo Total','C.Variable','C.Fijo'];return' '+n[c.datasetIndex]+': $'+f(c.raw)},
+            afterBody:it=>{const x=xs[it[0].dataIndex],r=precio*x-(cvU*x+cfTot);
+              return['',r>=0?'✅ GANANCIA: $'+f(r):'❌ PERDIDA: $'+f(Math.abs(r)),peN?'PE: '+Math.ceil(peN)+' m3':''];
+            }
+          }
+        }
+      },
+      scales:{x:{title:{display:true,text:'m3/mes',font:{size:11,weight:'700'}},grid:{color:'rgba(0,0,0,.03)'}},
+        y:{beginAtZero:true,title:{display:true,text:'$',font:{size:11,weight:'700'}},ticks:{callback:v=>'$'+fK(v)},grid:{color:'rgba(0,0,0,.03)'}}}
+    },
+    plugins:[{id:'z',
+      beforeDatasetsDraw(ch){
+        const{ctx,chartArea:a,scales:{x:xS}}=ch;if(!a||!peN)return;
+        const px=Math.max(a.left,Math.min(a.right,xS.getPixelForValue(peN)));
+        ctx.save();
+        ctx.fillStyle='rgba(239,68,68,.07)';ctx.fillRect(a.left,a.top,px-a.left,a.bottom-a.top);
+        ctx.fillStyle='rgba(16,185,129,.07)';ctx.fillRect(px,a.top,a.right-px,a.bottom-a.top);
+        if(px-a.left>50){ctx.fillStyle='rgba(239,68,68,.16)';ctx.font='900 16px Inter,sans-serif';ctx.textAlign='center';
+          const cx=a.left+(px-a.left)*.4,cy=a.top+(a.bottom-a.top)*.3;ctx.fillText('ZONA DE',cx,cy);ctx.fillText('PERDIDA',cx,cy+20);}
+        if(a.right-px>50){ctx.fillStyle='rgba(16,185,129,.16)';ctx.font='900 16px Inter,sans-serif';ctx.textAlign='center';
+          const cx=px+(a.right-px)*.55,cy=a.top+(a.bottom-a.top)*.3;ctx.fillText('ZONA DE',cx,cy);ctx.fillText('GANANCIA',cx,cy+20);}
+        ctx.restore();
+      },
+      afterDatasetsDraw(ch){
+        const{ctx,chartArea:a,scales:{x:xS,y:yS}}=ch;if(!a||!peN)return;
+        const px=xS.getPixelForValue(peN),py=yS.getPixelForValue(precio*peN);
+        if(px<a.left||px>a.right)return;
+        ctx.save();
+        ctx.strokeStyle='#D97706';ctx.lineWidth=2;ctx.setLineDash([7,4]);
+        ctx.beginPath();ctx.moveTo(px,a.top);ctx.lineTo(px,a.bottom);ctx.stroke();
+        ctx.setLineDash([]);ctx.beginPath();ctx.arc(px,py,8,0,Math.PI*2);ctx.fillStyle='#F59E0B';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2.5;ctx.stroke();
+        ctx.beginPath();ctx.arc(px,py,3,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();
+        const txt='PE: '+f(Math.ceil(peN))+' m3 = $'+fK(precio*peN);ctx.font='800 11px Inter,sans-serif';
+        const tw=ctx.measureText(txt).width+16;const bx=Math.min(Math.max(px-tw/2,a.left+2),a.right-tw-2);
+        ctx.fillStyle='#D97706';ctx.fillRect(bx,a.top+6,tw,22);
+        ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(txt,bx+tw/2,a.top+17);
+        if(m3>0&&Math.abs(m3-peN)>5){
+          const vx=xS.getPixelForValue(m3);
+          if(vx>=a.left&&vx<=a.right){
+            ctx.strokeStyle='rgba(59,130,246,.35)';ctx.lineWidth=1.5;ctx.setLineDash([4,3]);
+            ctx.beginPath();ctx.moveTo(vx,a.top);ctx.lineTo(vx,a.bottom);ctx.stroke();
+            const vt=m3+' m3';ctx.font='700 9px Inter,sans-serif';ctx.setLineDash([]);
+            const vtw=ctx.measureText(vt).width+10;
+            ctx.fillStyle='rgba(59,130,246,.8)';ctx.fillRect(vx-vtw/2,a.bottom-18,vtw,16);
+            ctx.fillStyle='#fff';ctx.fillText(vt,vx,a.bottom-10);
+          }
+        }
+        ctx.restore();
+      }
+    }]
+  });
+
+  // ===== MARGEN POR VOLUMEN =====
+  if(chMARG)chMARG.destroy();
+  const xm=[],yMargenM3=[],yResultMes=[],yPrecioSug=[];
+  for(let x=10;x<=maxX;x+=step){
+    const cfU_x=cfTot/x;
+    const costoU_x=cvU+cfU_x;
+    const margenU_x=precio-costoU_x;
+    const resultMes_x=margenU_x*x;
+    const pSug_x=costoU_x/(1-utilPct/100);
+    xm.push(x);
+    yMargenM3.push(margenU_x);
+    yResultMes.push(resultMes_x);
+    yPrecioSug.push(pSug_x);
+  }
+  chMARG=new Chart(document.getElementById('cMARG'),{
+    type:'bar',data:{labels:xm,datasets:[
+      {label:'Resultado Mensual ($)',data:yResultMes,type:'bar',
+        backgroundColor:yResultMes.map(v=>v>=0?'rgba(16,185,129,.55)':'rgba(239,68,68,.55)'),
+        borderColor:yResultMes.map(v=>v>=0?'#059669':'#DC2626'),borderWidth:1,borderRadius:2,
+        barPercentage:.85,categoryPercentage:.9,yAxisID:'y',order:2},
+      {label:'Margen por m3 ($)',data:yMargenM3,type:'line',
+        borderColor:'#3B82F6',borderWidth:2.5,pointRadius:0,fill:false,tension:.3,yAxisID:'y1',order:1},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+      plugins:{
+        legend:{position:'top',labels:{usePointStyle:true,font:{size:10,weight:'600'},padding:10}},
+        tooltip:{backgroundColor:'rgba(15,23,42,.95)',titleFont:{size:12,weight:'800'},bodyFont:{size:11},padding:12,cornerRadius:8,
+          callbacks:{
+            title:it=>it[0].label+' m3/mes',
+            label:c=>{
+              if(c.datasetIndex===0){const v=c.raw;return v>=0?' ✅ Resultado: $'+f(v)+'/mes':' ❌ Perdida: $'+f(Math.abs(v))+'/mes';}
+              return ' Margen/m3: $'+f(c.raw);
+            },
+            afterBody:it=>{
+              const x=xm[it[0].dataIndex];
+              const cfU_x=cfTot/x;
+              return['','Costo Total/m3: $'+f(cvU+cfU_x),'CF/m3: $'+f(cfU_x),'Precio sug.: $'+f((cvU+cfU_x)/(1-utilPct/100))];
+            }
+          }
+        }
+      },
+      scales:{
+        x:{title:{display:true,text:'m3 producidos / mes',font:{size:11,weight:'700'}},grid:{display:false}},
+        y:{position:'left',title:{display:true,text:'Resultado Mensual ($)',font:{size:10,weight:'700'}},
+          ticks:{callback:v=>'$'+fK(v)},grid:{color:c=>c.tick.value===0?'#1E293B':'rgba(0,0,0,.04)'}},
+        y1:{position:'right',title:{display:true,text:'Margen por m3 ($)',font:{size:10,weight:'700'}},
+          ticks:{callback:v=>'$'+fK(v)},grid:{display:false}},
+      }
+    },
+    plugins:[{id:'volBar',
+      afterDatasetsDraw(ch){
+        const{ctx,chartArea:a,scales:{x:xS,y:yS}}=ch;if(!a||!m3)return;
+        const vx=xS.getPixelForValue(m3);
+        if(vx<a.left||vx>a.right)return;
+        const zeroPx=yS.getPixelForValue(0);
+        const resAtVol=cm*m3-cfTot;
+        ctx.save();
+        // Thick colored bar
+        ctx.fillStyle=resAtVol>=0?'rgba(16,185,129,.25)':'rgba(239,68,68,.25)';
+        ctx.fillRect(vx-20,a.top,40,a.bottom-a.top);
+        // Border
+        ctx.strokeStyle=resAtVol>=0?'#059669':'#DC2626';ctx.lineWidth=2;ctx.setLineDash([]);
+        ctx.strokeRect(vx-20,a.top,40,a.bottom-a.top);
+        // Arrow + label at top
+        const lbl=m3+' m3';
+        ctx.font='800 12px Inter,sans-serif';
+        const tw=ctx.measureText(lbl).width+14;
+        ctx.fillStyle=resAtVol>=0?'#059669':'#DC2626';
+        ctx.fillRect(vx-tw/2,a.top-28,tw,22);
+        // Triangle
+        ctx.beginPath();ctx.moveTo(vx-6,a.top-6);ctx.lineTo(vx,a.top);ctx.lineTo(vx+6,a.top-6);ctx.fill();
+        ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';
+        ctx.fillText(lbl,vx,a.top-17);
+        // Result badge at bottom
+        const resLbl=resAtVol>=0?'✅ $'+fK(resAtVol)+'/mes':'❌ -$'+fK(Math.abs(resAtVol))+'/mes';
+        ctx.font='700 11px Inter,sans-serif';
+        const rw=ctx.measureText(resLbl).width+14;
+        ctx.fillStyle=resAtVol>=0?'#059669':'#DC2626';
+        ctx.fillRect(vx-rw/2,a.bottom+6,rw,20);
+        ctx.fillStyle='#fff';
+        ctx.fillText(resLbl,vx,a.bottom+16);
+        ctx.restore();
+      }
+    }]
+  });
+
+  // ===== TABLA PRECIOS POR RANGO =====
+  const tbP=document.querySelector('#tblPrecio tbody');tbP.innerHTML='';
+  const rangos=[
+    {min:25,max:50},{min:50,max:100},{min:100,max:150},{min:150,max:200},
+    {min:200,max:300},{min:300,max:400},{min:400,max:500}
+  ];
+  rangos.forEach(r=>{
+    const mid=Math.round((r.min+r.max)/2);
+    const cfU_r=cfTot/mid;
+    const costoU_r=cvU+cfU_r;
+    const pMin=costoU_r/(1-pctVI/100)/(1-utilPct/100);
+    const pSug=costoU_r/(1-utilPct/100);
+    const margenU=precio-costoU_r;
+    const resMes=margenU*mid;
+    const efic=precio>0?((precio-costoU_r)/precio*100):0;
+    const isCurrent=m3>=r.min&&m3<=r.max;
+    const cls=isCurrent?'bep':'';
+    tbP.innerHTML+=`<tr class="${cls}"><td>${r.min}-${r.max} m3${isCurrent?' ← TU RANGO':''}</td><td>$${f(cvU)}</td><td>$${f(cfU_r)}</td><td>$${f(costoU_r)}</td><td style="font-weight:800;color:#D97706">$${f(pSug)}</td><td class="${margenU>=0?'pos':'neg'}">$${f(margenU)}</td><td class="${resMes>=0?'pos':'neg'}">${resMes>=0?'✅':'❌'} $${fK(resMes)}</td><td>${efic.toFixed(1)}%</td></tr>`;
+  });
+
+  // ===== CALCULADORA DE PRECIO - WATERFALL ACUMULATIVO =====
+  // Build the price from zero using: CV Directo + CV Indirecto + CF Directo + CF Indirecto + Utilidad
+  const precioCalc=m3>0?(cvd+cfTot/m3)/(1-pctVI/100-utilPct/100):0;
+  const cviAtCalc=precioCalc*pctVI/100;
+  const utilAtCalc=precioCalc*utilPct/100;
+  const cfdM3c=m3>0?cfd/m3:0;
+  const cfiM3c=m3>0?cfi/m3:0;
+
+  // Update display cards
+  document.getElementById('wfcM3').textContent=m3;
+  document.getElementById('wfcUtil').textContent=utilPct+'%';
+  document.getElementById('wfcPrecio').textContent='$'+f(precioCalc);
+  document.getElementById('wfcPrecioSub').textContent='Ingreso mes: $'+fK(precioCalc*m3);
+
+  const pctOf=v=>precioCalc>0?((v/precioCalc)*100).toFixed(1)+'%':'0%';
+  document.getElementById('wfcCvd').textContent='$'+f(cvd);
+  document.getElementById('wfcCvdPct').textContent=pctOf(cvd);
+  document.getElementById('wfcCvi').textContent='$'+f(cviAtCalc);
+  document.getElementById('wfcCviPct').textContent=pctOf(cviAtCalc);
+  document.getElementById('wfcCfd').textContent='$'+f(cfdM3c);
+  document.getElementById('wfcCfdPct').textContent=pctOf(cfdM3c);
+  document.getElementById('wfcCfi').textContent='$'+f(cfiM3c);
+  document.getElementById('wfcCfiPct').textContent=pctOf(cfiM3c);
+  document.getElementById('wfcUtilVal').textContent='$'+f(utilAtCalc);
+  document.getElementById('wfcUtilPct').textContent=pctOf(utilAtCalc);
+  document.getElementById('wfcTotal').textContent='$'+f(precioCalc);
+
+  // Build floating bars [start, end]
+  const s0=0, s1=s0+cvd, s2=s1+cviAtCalc, s3=s2+cfdM3c, s4=s3+cfiM3c, s5=s4+utilAtCalc;
+  const wfcLabels=['CV DIRECTO','CV INDIRECTO','CF DIRECTO /m3','CF INDIRECTO /m3','UTILIDAD','= PRECIO VENTA'];
+  const wfcFloat=[[s0,s1],[s1,s2],[s2,s3],[s3,s4],[s4,s5],[0,s5]];
+  const wfcColors=['#10B981','#F59E0B','#3B82F6','#8B5CF6','#D97706','#0F172A'];
+
+  if(chWFC)chWFC.destroy();
+  chWFC=new Chart(document.getElementById('cWFC'),{
+    type:'bar',
+    data:{labels:wfcLabels,datasets:[{data:wfcFloat,backgroundColor:wfcColors,borderRadius:5,borderWidth:0,barPercentage:.75}]},
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{
+        legend:{display:false},
+        tooltip:{
+          backgroundColor:'rgba(15,23,42,.95)',titleFont:{size:13,weight:'800'},bodyFont:{size:12},padding:14,cornerRadius:8,
+          callbacks:{
+            title:it=>it[0].label,
+            label:c=>{
+              const [a,b]=c.raw;const val=b-a;
+              const pct=precioCalc>0?((val/precioCalc)*100).toFixed(1):'0';
+              return ' Monto: $'+f(val)+' ('+pct+'%)';
+            },
+            afterLabel:c=>{
+              if(c.dataIndex===5) return ' PRECIO DE VENTA FINAL';
+              const [a,b]=c.raw;
+              return ' Acumulado al llegar: $'+f(b);
+            }
+          }
+        }
+      },
+      scales:{
+        x:{grid:{display:false},ticks:{font:{size:10,weight:'700'},color:'#334155'}},
+        y:{beginAtZero:true,ticks:{callback:v=>'$'+fK(v),font:{size:10}},grid:{color:'rgba(0,0,0,.04)'},
+          title:{display:true,text:'$ por m3',font:{size:11,weight:'700'}}}
+      }
+    },
+    plugins:[{
+      id:'wfcExtras',
+      afterDatasetsDraw(ch){
+        const{ctx,chartArea:a,scales:{y:yS}}=ch;
+        if(!a)return;
+        const meta=ch.getDatasetMeta(0);
+        if(!meta||meta.data.length<6)return;
+
+        ctx.save();
+
+        // Draw dashed connecting lines between consecutive segment bars (first 5)
+        ctx.strokeStyle='#94A3B8';
+        ctx.lineWidth=1.5;
+        ctx.setLineDash([5,3]);
+        for(let i=0;i<4;i++){
+          const bar=meta.data[i];
+          const nextBar=meta.data[i+1];
+          const topY=yS.getPixelForValue(wfcFloat[i][1]);
+          ctx.beginPath();
+          ctx.moveTo(bar.x+bar.width/2,topY);
+          ctx.lineTo(nextBar.x-nextBar.width/2,topY);
+          ctx.stroke();
+        }
+        // Connector from last segment top to total bar top
+        const lastSeg=meta.data[4];
+        const totalBar=meta.data[5];
+        const lastTop=yS.getPixelForValue(wfcFloat[4][1]);
+        ctx.beginPath();
+        ctx.moveTo(lastSeg.x+lastSeg.width/2,lastTop);
+        ctx.lineTo(totalBar.x-totalBar.width/2,lastTop);
+        ctx.stroke();
+
+        // Draw value labels on top of each bar
+        ctx.setLineDash([]);
+        ctx.font='800 11px Inter,sans-serif';
+        ctx.textAlign='center';
+        ctx.textBaseline='bottom';
+        meta.data.forEach((bar,i)=>{
+          const [st,en]=wfcFloat[i];
+          const val=en-st;
+          const pct=precioCalc>0?((val/precioCalc)*100).toFixed(1):'0';
+          const txt='$'+fK(val);
+          const pctTxt=pct+'%';
+          // Background pill
+          const tw=Math.max(ctx.measureText(txt).width,ctx.measureText(pctTxt).width)+10;
+          const y=bar.y-8;
+          ctx.fillStyle='rgba(255,255,255,.95)';
+          ctx.strokeStyle=wfcColors[i];
+          ctx.lineWidth=1.5;
+          ctx.beginPath();
+          if(ctx.roundRect)ctx.roundRect(bar.x-tw/2,y-26,tw,24,4);
+          else ctx.rect(bar.x-tw/2,y-26,tw,24);
+          ctx.fill();
+          ctx.stroke();
+          // Text
+          ctx.fillStyle=wfcColors[i];
+          ctx.fillText(txt,bar.x,y-14);
+          ctx.font='600 9px Inter,sans-serif';
+          ctx.fillText(pctTxt,bar.x,y-4);
+          ctx.font='800 11px Inter,sans-serif';
+        });
+
+        ctx.restore();
+      }
+    }]
+  });
+
+  // ===== WATERFALL CON DRILL-DOWN =====
+  const cfDirM3=m3>0?cfdBase/m3:0;
+  const cfEnerM3=m3>0?eFijoMes/m3:0;
+  const cfIndM3=m3>0?cfi/m3:0;
+  const utilU=precio-costoTotU;
+
+  // Store drill-down data globally
+  window._wfData={
+    cvdInsumos, eVarM3, cviU, cfDirM3, cfEnerM3, cfIndM3, cfdBase, cfi, eFijoMes, costoTotU, utilU, precio, m3,
+    cvdTotal: cvdInsumos+eVarM3,       // CV Directo total
+    cviTotal: cviU,                     // CV Indirecto total
+    cfdTotalM3: cfDirM3+cfEnerM3,       // CF Directo /m3
+    cfiTotalM3: cfIndM3,                // CF Indirecto /m3
+  };
+
+  if(wfDrillLevel===0) wfDrawMain();
+
+  // ===== DILUCION =====
+  if(chDIL)chDIL.destroy();
+  const xd=[],yCFU=[],yCTU=[],yPR=[];
+  for(let x=5;x<=maxX;x+=step){xd.push(x);yCFU.push(cfTot/x);yCTU.push(cfTot/x+cvU);yPR.push(precio);}
+  chDIL=new Chart(document.getElementById('cDIL'),{
+    type:'line',data:{labels:xd,datasets:[
+      {label:'Costo Total/m3',data:yCTU,borderColor:'#EF4444',borderWidth:2.5,pointRadius:0,fill:false,tension:.3},
+      {label:'CF/m3',data:yCFU,borderColor:'#8B5CF6',backgroundColor:'rgba(139,92,246,.06)',borderWidth:2,pointRadius:0,fill:true,tension:.3},
+      {label:'Precio Venta',data:yPR,borderColor:'#10B981',borderWidth:2,borderDash:[10,5],pointRadius:0,fill:false},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+      plugins:{legend:{position:'top',labels:{usePointStyle:true,pointStyle:'line',font:{size:10,weight:'600'}}}},
+      scales:{x:{grid:{color:'rgba(0,0,0,.03)'}},y:{beginAtZero:true,ticks:{callback:v=>'$'+fK(v)},grid:{color:'rgba(0,0,0,.03)'}}}
+    }
+  });
+
+  // ===== RESULTADO =====
+  if(chRES)chRES.destroy();
+  const xr=[],yr=[];
+  for(let x=0;x<=maxX;x+=step){xr.push(x);yr.push(cm*x-cfTot);}
+  chRES=new Chart(document.getElementById('cRES'),{
+    type:'bar',data:{labels:xr,datasets:[{label:'Resultado',data:yr,
+      backgroundColor:yr.map(v=>v>=0?'rgba(16,185,129,.6)':'rgba(239,68,68,.6)'),
+      borderColor:yr.map(v=>v>=0?'#059669':'#DC2626'),borderWidth:1,borderRadius:2,barPercentage:1,categoryPercentage:1
+    }]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},
+      tooltip:{callbacks:{title:it=>it[0].label+' m3',label:c=>{const r=c.raw;return r>=0?'✅ Ganancia: $'+f(r):'❌ Perdida: $'+f(Math.abs(r))}}}},
+      scales:{x:{grid:{display:false}},y:{ticks:{callback:v=>'$'+fK(v)},grid:{color:c=>c.tick.value===0?'#1E293B':'rgba(0,0,0,.04)'}}}
+    }
+  });
+
+  // ===== FLUJO FINANCIERO =====
+  if(chFIN)chFIN.destroy();
+  // Timeline: Day 0 = sell, Day 30 = pay cement, Day 30 = pay salaries, etc.
+  const ingM3=precio;
+  const finLabels=['Dia 0\nVenta cobro','Dia 0\nAridos/comb','Dia 30\nCemento','Dia 30\nSueldos','Dia 30\nAditivos/luz','Saldo\nfinal'];
+  const aridosComb=D.INS.filter(it=>it.days===0).reduce((s,it)=>s+(it.m3yield>0?it.cost/it.m3yield:0),0);
+  const pago30=D.INS.filter(it=>it.days===30).reduce((s,it)=>s+(it.m3yield>0?it.cost/it.m3yield:0),0);
+  const sueldoM3=m3>0?cfd/m3:0;
+  const saldo=ingM3-aridosComb-pago30-sueldoM3;
+  const finVals=[ingM3,-aridosComb,-pago30,-sueldoM3,0,saldo];
+  const finColors=['#10B981','#EF4444','#EF4444','#F59E0B','#8B5CF6',saldo>=0?'#10B981':'#EF4444'];
+  chFIN=new Chart(document.getElementById('cFIN'),{
+    type:'bar',data:{labels:finLabels,datasets:[{data:finVals,backgroundColor:finColors,borderRadius:4}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},
+      tooltip:{callbacks:{label:c=>'$'+f(c.raw)}}},
+      scales:{y:{ticks:{callback:v=>'$'+fK(v)},grid:{color:'rgba(0,0,0,.04)'}},x:{grid:{display:false}}}
+    }
+  });
+
+  // ===== TABLE =====
+  const tb=document.querySelector('#tbl tbody');tb.innerHTML='';
+  const steps=[10,25,50,75,100,125,150,175,200,250,300,400,500];
+  if(peN&&!steps.includes(Math.ceil(peN))){steps.push(Math.ceil(peN));steps.sort((a,b)=>a-b);}
+  steps.forEach(x=>{
+    const ig=precio*x,cv=cvU*x,ct2=cv+cfTot,r=ig-ct2,mg=ig>0?r/ig*100:0,cfu2=cfTot/x;
+    const isBep=peN&&Math.ceil(peN)===x;
+    tb.innerHTML+=`<tr class="${isBep?'bep':''}"><td>${x}${isBep?' ← PE':''}</td><td>$${f(ig)}</td><td>$${f(cv)}</td><td>$${f(cfTot)}</td><td>$${f(ct2)}</td><td class="${r>=0?'pos':'neg'}">${r>=0?'✅':'❌'} $${f(Math.abs(r))}</td><td class="${mg>=0?'pos':'neg'}">${mg.toFixed(1)}%</td><td>$${f(cfu2)}</td></tr>`;
+  });
+}
+
+// ===== INIT =====
+renderINS();['CFD','CFI','CVI'].forEach(k=>renderSimple(k));
+recalc();
+</script>
+</body>
+</html>
